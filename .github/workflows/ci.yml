@@ -91,6 +91,9 @@ jobs:
           version: ${{ env.QT_VERSION }}
           arch: win64_msvc2022_64
           modules: qtserialport qt5compat qtshadertools
+          # aqtinstall 3.3.0 (latest release) can't parse the per-arch repo layout used by Qt 6.11+ on Windows.
+          # TODO: drop once an aqtinstall release > 3.3.0 is out.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
