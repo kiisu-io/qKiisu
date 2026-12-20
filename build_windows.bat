@@ -65,7 +65,7 @@ cd %BUILD_DIR%
 rem Deploy the application
 cd %DIST_DIR%
 
-%WINDEPLOYQT% --release --no-compiler-runtime --dir %DIST_DIR% %PLUGINS_DIR%/%PROTO_TARGET%0.dll &&^
+%WINDEPLOYQT% --release --no-compiler-runtime --dir %DIST_DIR% %PLUGINS_DIR%/%PROTO_TARGET%.dll &&^
 %WINDEPLOYQT% --release --no-compiler-runtime --qmldir %QML_DIR% %TARGET%.exe &&^
 %WINDEPLOYQT% --release --no-compiler-runtime %TARGET_CLI%.exe || goto error
 
