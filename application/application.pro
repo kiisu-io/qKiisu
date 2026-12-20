@@ -63,15 +63,10 @@ unix|win32 {
 
 win32 {
     equals(HAS_VERSION, 0) {
-        RC_SUFFIX = -rc
-
-        contains(GIT_VERSION, .*$${RC_SUFFIX}.*) {
-            # Remove -rc suffix as it isn't allowed in Windows manifest
-            TOKENS = $$split(GIT_VERSION, -)
-            VERSION = $$first(TOKENS)
-        } else {
-            VERSION = $$GIT_VERSION
-        }
+        # Windows resource FILEVERSION accepts digits only: take the numeric part
+        # of the tag, dropping any prefix and suffix (e.g. kiisu-1.3.3-rc1 -> 1.3.3)
+        VERSION = $$replace(GIT_VERSION, "^[^0-9]*([0-9]+(\\.[0-9]+)*).*$", "\\1")
+        !contains(VERSION, "^[0-9]+(\\.[0-9]+)*$"): VERSION = 0.0.0
 
     } else: VERSION = 0.0.0
 }
