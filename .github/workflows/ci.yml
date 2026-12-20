@@ -112,7 +112,7 @@ jobs:
           mkdir qKiisu\plugins
           copy qKiisu.exe qKiisu\
           copy qKiisu-cli.exe qKiisu\
-          copy plugins\flipperproto0.dll qKiisu\plugins\
+          copy plugins\flipperproto.dll qKiisu\plugins\
           cd qKiisu
           windeployqt --release --no-compiler-runtime --qmldir %GITHUB_WORKSPACE%\application qKiisu.exe
           windeployqt --release --no-compiler-runtime qKiisu-cli.exe
