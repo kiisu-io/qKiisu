@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.kiisu.qkiisu</id>
+  
+  <name>qKiisu</name>
+  <summary>Update your Kiisu easily</summary>
+  
+  <metadata_license>MIT</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  
+  <description>
+    <p>
+      Kiisu multitool updater
+    </p>
+  </description>
+  
+  <launchable type="desktop-id">qKiisu.desktop</launchable>
+</component>

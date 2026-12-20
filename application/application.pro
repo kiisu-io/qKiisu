@@ -101,13 +101,16 @@ unix:!macx {
     desktopfiles.files = $$PWD/../installer-assets/appimage/$${TARGET}.desktop
     desktopfiles.path = $$PREFIX/share/applications
 
+    metainfofiles.files = $$PWD/../installer-assets/appimage/io.kiisu.qkiisu.metainfo.xml
+    metainfofiles.path = $$PREFIX/share/metainfo
+
     iconfiles.files = $$PWD/assets/icons/$${TARGET}.png
     iconfiles.path = $$PREFIX/share/icons/hicolor/512x512/apps
 
     udevfiles.files = $$PWD/../installer-assets/udev/42-kiisu.rules
     udevfiles.path = $$PREFIX/lib/udev/rules.d
 
-    INSTALLS += target desktopfiles iconfiles udevfiles
+    INSTALLS += target desktopfiles metainfofiles iconfiles udevfiles
 
 } else:win32 {
     target.path = $$DESTDIR/$$NAME
