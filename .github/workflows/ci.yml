@@ -54,11 +54,8 @@ jobs:
           make -j$(nproc)
           make install
 
-      - name: Deploy plugin
-        run: |
-          cd build
-          mkdir -p AppDir/usr/lib/qKiisu/plugins
-          cp libflipperproto0.so AppDir/usr/lib/qKiisu/plugins/ || cp plugins/libflipperproto0.so AppDir/usr/lib/qKiisu/plugins/ || true
+      - name: Verify plugin
+        run: test -f build/AppDir/usr/lib/qKiisu/plugins/libflipperproto0.so
 
       - name: Create AppImage
         run: |
@@ -173,11 +170,8 @@ jobs:
           make -j$(sysctl -n hw.ncpu)
           make install
 
-      - name: Bundle plugin
-        run: |
-          cd build_mac
-          mkdir -p qKiisu.app/Contents/PlugIns
-          cp libflipperproto0.dylib qKiisu.app/Contents/PlugIns/ || cp plugins/libflipperproto0.dylib qKiisu.app/Contents/PlugIns/ || true
+      - name: Verify plugin
+        run: test -f build_mac/qKiisu.app/Contents/PlugIns/libflipperproto0.dylib
 
       - name: Bundle libusb
         run: |
