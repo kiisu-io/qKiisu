@@ -22,7 +22,9 @@ make install
 
 echo "Done building"
 
-linuxdeploy --appdir=AppDir -o appimage \
+export QML_SOURCES_PATHS="$PWD/../application"
+
+linuxdeploy --appdir=AppDir -o appimage --plugin qt \
     --custom-apprun="../installer-assets/appimage/AppRun" \
     --exclude-library="$LIBWAYLAND_EXCLUDE" \
     --exclude-library="$LIBXCB_EXCLUDE" \
