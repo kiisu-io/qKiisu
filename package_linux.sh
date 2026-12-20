@@ -8,6 +8,8 @@ wget -N https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/c
 chmod +x linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage
 
 export QML_SOURCES_PATHS="$PWD/../application"
+# linuxdeploy's bundled strip is too old for binaries with .relr.dyn (Fedora Qt) and fails the qt plugin
+export NO_STRIP=1
 
 ./linuxdeploy-x86_64.AppImage --appdir ../build/AppDir --output appimage --plugin qt \
     --custom-apprun="../installer-assets/appimage/AppRun" \

@@ -23,6 +23,8 @@ make install
 echo "Done building"
 
 export QML_SOURCES_PATHS="$PWD/../application"
+# linuxdeploy's bundled strip is too old for binaries with .relr.dyn (Fedora Qt) and fails the qt plugin
+export NO_STRIP=1
 
 linuxdeploy --appdir=AppDir -o appimage --plugin qt \
     --custom-apprun="../installer-assets/appimage/AppRun" \
