@@ -1,0 +1,2 @@
+#Fedora 45
+sudo dnf install qmake qt6-qt5compat-devel libusb1-devel openssl-devel qt6-qtserialport-devel qt6-qtsvg-devel qt6-qtdeclarative-devel qt6-linguist wayland-devel wayland-protocols-devel

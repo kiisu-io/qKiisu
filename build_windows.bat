@@ -3,8 +3,8 @@ setlocal EnableDelayedExpansion
 
 set ARCH_BITS=64
 
-set MSVC_VERSION=2019
-set "MSVC_DIR=%programfiles(x86)%\Microsoft Visual Studio\%MSVC_VERSION%"
+set MSVC_VERSION=2022
+set "MSVC_DIR=%programfiles%\Microsoft Visual Studio\%MSVC_VERSION%"
 
 rem Import build environment
 for %%s in (Community Professional Enterprise) do (
@@ -20,8 +20,8 @@ echo Could not find MSVC && goto error
 call "!MSVC_VCVARS_PATH!"
 
 set QT_DIR=C:\Qt
-set QT_VERSION=6.4.2
-set QT_COMPILER=msvc2019_%ARCH_BITS%
+set QT_VERSION=6.12.1
+set QT_COMPILER=msvc2022_%ARCH_BITS%
 set QT_BIN_DIR=%QT_DIR%\%QT_VERSION%\%QT_COMPILER%\bin
 
 rem Download here https://cdn.flipperzero.one/STM32_DFU_USB_Driver.zip (TODO: this URL may need updating to a self-hosted mirror)
@@ -65,7 +65,7 @@ cd %BUILD_DIR%
 rem Deploy the application
 cd %DIST_DIR%
 
-%WINDEPLOYQT% --release --no-compiler-runtime --dir %DIST_DIR% %PLUGINS_DIR%/%PROTO_TARGET%0.dll &&^
+%WINDEPLOYQT% --release --no-compiler-runtime --dir %DIST_DIR% %PLUGINS_DIR%/%PROTO_TARGET%.dll &&^
 %WINDEPLOYQT% --release --no-compiler-runtime --qmldir %QML_DIR% %TARGET%.exe &&^
 %WINDEPLOYQT% --release --no-compiler-runtime %TARGET_CLI%.exe || goto error
 

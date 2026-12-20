@@ -10,7 +10,7 @@ Status: work-in-progress fork. The local helper scripts `build_mac.sh` and `buil
 
 ## Build system
 
-This project uses **qmake (Qt 6.4.2)**, not CMake. The top-level `qKiisu.pro` is a `subdirs` project; common build settings live in `qkiisu_common.pri` (USB backend selection, version macros from `git describe`, `APP_NAME`/`APP_VERSION`/`APP_COMMIT`/`APP_TIMESTAMP` defines). When changing build flags or version macros, edit `qkiisu_common.pri` so all subprojects pick them up.
+This project uses **qmake (Qt 6.12.1, as in CI)**, not CMake. The top-level `qKiisu.pro` is a `subdirs` project; common build settings live in `qkiisu_common.pri` (USB backend selection, version macros from `git describe`, `APP_NAME`/`APP_VERSION`/`APP_COMMIT`/`APP_TIMESTAMP` defines). When changing build flags or version macros, edit `qkiisu_common.pri` so all subprojects pick them up.
 
 Subdirectory dependency graph (from `qKiisu.pro`):
 ```
@@ -25,9 +25,9 @@ Subdirectory dependency graph (from `qKiisu.pro`):
 |---|---|---|
 | Linux | `./build_linux.sh` | Produces `build/qKiisu-x86_64.AppImage` via `linuxdeploy`. Requires `libusb-1.0-dev`, `libfuse2`, `linuxdeploy` + `linuxdeploy-plugin-qt` on `$PATH`. |
 | macOS | `./build_mac.sh` | Universal binary (x86_64 + arm64). Needs `libusb_universal` and `qt_universal` from a Homebrew tap; tap may need updating for Kiisu (TODO in script). Produces `.app` and `.dmg`. |
-| Windows | `build_windows.bat` | MSVC 2019 x64, Qt at `C:\Qt\6.4.2\msvc2019_64`. Uses `jom`, `windeployqt`, and NSIS. Expects STM32 DFU driver at `C:\STM32 Driver` and VC++ redistributables at `C:\Qt\vcredist`. The Windows job in CI is a much simpler reference — see below. |
+| Windows | `build_windows.bat` | MSVC 2022 x64, Qt at `C:\Qt\6.12.1\msvc2022_64` (Qt 6.12 has no msvc2019 kit). Uses `jom`, `windeployqt`, and NSIS. Expects STM32 DFU driver at `C:\STM32 Driver` and VC++ redistributables at `C:\Qt\vcredist`. The Windows job in CI is a much simpler reference — see below. |
 
-GitHub-hosted CI runners (`.github/workflows/ci.yml`) build all three targets on push using a more straightforward path (plain `make`/`nmake`, no signing). The Windows job additionally produces an NSIS installer (`qKiisuSetup-64bit.exe`) — the script is a stripped-down `installer_windows.nsi` that does **not** bundle VC++ Redistributable or the STM32 DFU driver (users get the driver via the bundled `KiisuDriverTool` / Zadig). When troubleshooting build issues, the CI workflow is usually a cleaner reference than the local scripts.
+GitHub-hosted CI runners (`.github/workflows/ci.yml`) build all three targets on push using a more straightforward path (plain `make`/`nmake`, no signing). The Windows job additionally produces an NSIS installer (`qKiisuSetup-64bit.exe`) — the script is a stripped-down `installer_windows.nsi` that does **not** bundle VC++ Redistributable or the STM32 DFU driver (users get the driver via the bundled `KiisuDriverTool` / Zadig). The Windows job installs aqtinstall from a pinned master commit (`aqtsource`), because release 3.3.0 can't install Qt ≥ 6.11 on Windows; drop the pin once a newer release is out. When troubleshooting build issues, the CI workflow is usually a cleaner reference than the local scripts.
 
 ### Manual build (any platform)
 
@@ -97,7 +97,7 @@ If a device isn't recognized on Linux, the udev rule install is the most common 
 
 ## Conventions worth knowing
 
-- `git describe --tags --abbrev=0` is invoked at qmake-time to bake the version into `APP_VERSION`. A clean clone with no tags will produce `unknown` — fine for development, breaks Windows installer/`.rc` generation (the `installer_windows.nsi` flow expects a real version).
+- `git describe --tags --abbrev=0` is invoked at qmake-time to bake the version into `APP_VERSION` (the tag as is, e.g. `kiisu-1.3.3-rc1`). On Windows the `.rc` `FILEVERSION` needs digits only, so `application.pro`/`cli.pro` extract the numeric part of the tag (`kiisu-1.3.3-rc1` → `1.3.3`, no digits → `0.0.0`). `installer_windows.nsi` gets its version from `installer-assets/windows/nsis_version.ps1`, run at makensis time: `VERSION` is the tag without its non-numeric prefix (`1.3.3-rc1`) for titles and registry, `VERSION_NUM` is padded to four numeric parts (`1.3.3.0`) for `VIProductVersion`. A clean clone with no tags builds as `unknown` / `0.0.0.0` — fine for development, but don't ship that.
 - The `flipperproto0` plugin's filename differs by platform: `libflipperproto0.so/.dylib` on unix, `flipperproto.dll` on Windows (`win32: TARGET = flipperproto`). Deployment scripts must handle both.
 - Protobuf `.proto` sources are not compiled at build time; the generated `messages/*.pb.[ch]` are committed and used directly.
 - Don't rename `flipperzero`/`Flipper*` symbols, USB strings, or protobuf message names — see "Project context" above.

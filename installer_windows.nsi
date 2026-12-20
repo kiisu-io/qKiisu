@@ -37,13 +37,13 @@
   Name ${NAME}
   OutFile "build\${NAME}Setup-${ARCH_BITS}bit.exe"
 
-  ; Get version tag from git. Will be used in titles
-  !tempfile StdOut
-  !echo "${StdOut}"
-  !system '"git" describe --tags --abbrev=0 --exclude "*-rc*" > "${StdOut}"'
-  !define /file VERSION "${StdOut}"
-  !delfile "${StdOut}"
-  !undef StdOut
+  ; Get version from the latest git tag (same tag as the application uses):
+  ; VERSION for titles, VERSION_NUM (x.x.x.x) for version info
+  !tempfile VersionNsh
+  !system 'powershell -NoProfile -ExecutionPolicy Bypass -File "installer-assets\windows\nsis_version.ps1" -Out "${VersionNsh}"' = 0
+  !include "${VersionNsh}"
+  !delfile "${VersionNsh}"
+  !undef VersionNsh
 
   ; Default installation Dir. On Windows it will be C:\Program Files\qKiisu
   InstallDir "$PROGRAMFILES64\${NAME}"
@@ -57,11 +57,11 @@
 
   ; Version Information displayer in Properties -> Details tab
   ; Required for antivirus databases
-  VIProductVersion "${VERSION}.0" ; Only exact 4 numbers allowed x.x.x.x
+  VIProductVersion "${VERSION_NUM}" ; Only exact 4 numbers allowed x.x.x.x
   VIAddVersionKey "FileDescription" "qKiisu Windows Installer"
-  VIAddVersionKey "FileVersion" "${VERSION}.0"
+  VIAddVersionKey "FileVersion" "${VERSION_NUM}"
   VIAddVersionKey "ProductName" "qKiisu"
-  VIAddVersionKey "ProductVersion" "${VERSION}.0"
+  VIAddVersionKey "ProductVersion" "${VERSION}"
   VIAddVersionKey "CompanyName" "RainWalker"
   VIAddVersionKey "LegalCopyright" "(C) RainWalker"
 

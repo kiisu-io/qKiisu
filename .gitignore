@@ -1,5 +1,6 @@
 /build_mac
 build
+dist
 .directory
 *.user
 x64

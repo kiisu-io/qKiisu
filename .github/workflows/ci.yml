@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
 
 env:
-  QT_VERSION: '6.4.2'
+  QT_VERSION: '6.12.1'
 
 jobs:
   build_linux:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -54,11 +54,8 @@ jobs:
           make -j$(nproc)
           make install
 
-      - name: Deploy plugin
-        run: |
-          cd build
-          mkdir -p AppDir/usr/lib/qKiisu/plugins
-          cp libflipperproto0.so AppDir/usr/lib/qKiisu/plugins/ || cp plugins/libflipperproto0.so AppDir/usr/lib/qKiisu/plugins/ || true
+      - name: Verify plugin
+        run: test -f build/AppDir/usr/lib/qKiisu/plugins/libflipperproto0.so
 
       - name: Create AppImage
         run: |
@@ -92,8 +89,11 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          arch: win64_msvc2019_64
+          arch: win64_msvc2022_64
           modules: qtserialport qt5compat qtshadertools
+          # aqtinstall 3.3.0 (latest release) can't parse the per-arch repo layout used by Qt 6.11+ on Windows.
+          # TODO: drop once an aqtinstall release > 3.3.0 is out.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
@@ -115,7 +115,7 @@ jobs:
           mkdir qKiisu\plugins
           copy qKiisu.exe qKiisu\
           copy qKiisu-cli.exe qKiisu\
-          copy plugins\flipperproto0.dll qKiisu\plugins\
+          copy plugins\flipperproto.dll qKiisu\plugins\
           cd qKiisu
           windeployqt --release --no-compiler-runtime --qmldir %GITHUB_WORKSPACE%\application qKiisu.exe
           windeployqt --release --no-compiler-runtime qKiisu-cli.exe
@@ -148,7 +148,7 @@ jobs:
           retention-days: 7
 
   build_mac:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -173,11 +173,8 @@ jobs:
           make -j$(sysctl -n hw.ncpu)
           make install
 
-      - name: Bundle plugin
-        run: |
-          cd build_mac
-          mkdir -p qKiisu.app/Contents/PlugIns
-          cp libflipperproto0.dylib qKiisu.app/Contents/PlugIns/ || cp plugins/libflipperproto0.dylib qKiisu.app/Contents/PlugIns/ || true
+      - name: Verify plugin
+        run: test -f build_mac/qKiisu.app/Contents/PlugIns/libflipperproto0.dylib
 
       - name: Bundle libusb
         run: |
